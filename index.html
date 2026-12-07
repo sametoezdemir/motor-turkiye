@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye motor iklim tablosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, Reiseplaner eines Motorradfahrers, klar wie ein Straßenatlas
+   IDEA: Karayolu atlası sezon şeridi — her bölge bir yol, her ay bir kilometre taşı
+   PICTURE: 20 istasyon x 12 ay ısı matrisi, ✓ ~ ✗ ve sıcaklık aralığı
+   COLOUR and TYPE: beyaz zemin, Türk karayolu kırmızısı baskın, asfalt grisi destek, sinyal renkleri; Barlow Condensed + Barlow
+   LAYOUT: başlık + ana bulgu, ardından tam genişlik matris, detay tablosu, geçitler, özet, kaynaklar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#eceef0);--mut:light-dark(#5b6168,#a3a9b0);--line:light-dark(#e3e5e8,#2b2f34);--red:light-dark(#c8102e,#ff5a6e);--asph:light-dark(#2d3236,#1c2024);--ok:light-dark(#1f8a5b,#3fbf85);--okb:light-dark(#d9f2e6,#173a2a);--mid:light-dark(#b7791f,#e7b04e);--midb:light-dark(#fdefd3,#3d3018);--no:light-dark(#b42318,#ff7a6b);--nob:light-dark(#fde0dc,#45201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:32px;margin-top:.2em}h3{font-size:22px;font-weight:600}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--asph);color:#fff;padding-bottom:28px}
+header .lead{max-width:70ch;color:#d5d9dd;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:22px}
+.kpi{border-left:4px solid var(--red);padding:4px 12px}.kpi b{display:block;font:800 28px/1.1 "Barlow Condensed",sans-serif;color:#fff}.kpi span{color:#c3c8cd;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mut);margin:0 0 12px}
+.legend i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;font-style:normal;font-weight:700;margin-right:6px;vertical-align:-5px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.mx{min-width:860px;font-size:13px}
+.mx th{font:600 15px "Barlow Condensed",sans-serif;padding:6px 2px;color:var(--mut)}
+.mx th.st{text-align:left;padding-left:0;white-space:nowrap}
+.mx th.st button{all:unset;cursor:pointer;color:var(--ink);font:600 16px Barlow,sans-serif;min-height:30px;display:flex;flex-direction:column;justify-content:center}
+.mx th.st button small{color:var(--mut);font-weight:400;font-size:13px}
+.mx th.st button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mx tr.reg td{font:800 17px "Barlow Condensed",sans-serif;color:var(--red);padding:14px 0 2px;border-bottom:2px solid var(--red)}
+.mx td.c{padding:2px;text-align:center}
+.cell{border-radius:5px;padding:4px 2px;line-height:1.15;min-height:40px;display:flex;flex-direction:column;justify-content:center}
+.cell b{font-size:15px}.cell span{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.y{background:var(--okb);color:var(--ok)}.m{background:var(--midb);color:var(--mid)}.n{background:var(--nob);color:var(--no)}
+.y span,.m span,.n span{color:var(--ink);opacity:.8}
+tr.sel th.st button{color:var(--red)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.tabs button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dt th,.dt td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.dt th{font:600 15px "Barlow Condensed",sans-serif;color:var(--mut);vertical-align:bottom}
+.dt td:first-child,.dt th:first-child,.dt td.t,.dt th.t{text-align:left}
+.dt td.t{color:var(--mut);font-size:14px}
+.tag{display:inline-block;min-width:26px;text-align:center;border-radius:4px;font-weight:700;padding:1px 6px}
+.note{color:var(--mut);font-size:14px;max-width:80ch}
+.regnote{border-left:4px solid var(--red);padding:6px 14px;margin:0 0 14px;max-width:80ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.card{border-top:3px solid var(--asph);padding-top:10px}
+:root[data-theme=dark] .card{border-color:var(--mut)}
+ul{padding-left:1.2em}li{margin:.25em 0}
+.alt{background:light-dark(#f4f5f6,#181b1e)}
+a{color:var(--red)}
+.hm{min-width:900px;font-size:13px}
+.hm th{font:600 15px "Barlow Condensed",sans-serif;padding:6px 2px;color:var(--mut)}
+.hm th.st{text-align:left;white-space:nowrap;color:var(--ink);font:600 15px Barlow,sans-serif}
+.hm tr.reg td{font:800 17px "Barlow Condensed",sans-serif;color:var(--red);padding:14px 0 2px;border-bottom:2px solid var(--red)}
+.hm td.c{padding:2px;text-align:center}
+.hm td.rec{padding:2px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm .cell span{color:var(--mut)}
+.rn{--rain:light-dark(#1d5fa8,#5aa2ee)}
+.h0{background:light-dark(#f3f4f5,#1f2326)}.h1{background:light-dark(#fff1c9,#3a3216)}.h2{background:light-dark(#ffd2a8,#4a2c14)}.h3{background:light-dark(#ffb1a3,#5a1d16)}.h4{background:light-dark(#d42b1e,#b3261e);color:#fff}
+.h4 span{color:#fde!important}
+.legend i.h0,.legend i.h1,.legend i.h2,.legend i.h3,.legend i.h4{width:28px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{header.band{background:#fff;color:#000}.kpi b,header .lead,.kpi span{color:#000}.tabs{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header class="band"><div class="wrap">
+<h1>Türkiye'de motor sezonu Nisan–Ekim, en iyi aylar Eylül ve Ekim</h1>
+<p class="lead">7 bölgeden 20 MGM istasyonunun uzun yıllar ortalamasına göre her ay için sıcaklık, yağış ve sürüş değerlendirmesi. Batı ve güney Mart–Kasım arası açık, Doğu Anadolu'nun yüksek kesimi ise pratikte sadece Haziran–Eylül.</p>
+<div class="kpis">
+<div class="kpi"><b>Eylül, Ekim</b><span>20 istasyonun 17'sinde ✓. Nisan–Ekim arası hiçbir istasyonda ✗ yok</span></div>
+<div class="kpi"><b>Kasım–Mart</b><span>Doğu Anadolu yüksek platosu kapalı (Erzurum, Kars ort. en düşük −4 ile −16 °C)</span></div>
+<div class="kpi"><b>38,8 °C</b><span>Şanlıurfa Temmuz ort. en yüksek: Güneydoğu yazın sadece sabah</span></div>
+<div class="kpi"><b>Her ay ~14 gün</b><span>Rize'de yağışlı gün: Doğu Karadeniz'de yağmurluk şart</span></div>
+</div></div></header>
+
+<section class="band"><div class="wrap">
+<h2>Bölge × ay sürüş tablosu</h2>
+<div class="legend">
+<span><i class="y">✓</i>İyi</span><span><i class="m">~</i>Şartlı (soğuk sabah, sıcak, sık yağış)</span><span><i class="n">✗</i>Önerilmez (don, kar, buzlanma)</span><span>Rakamlar: ort. en yüksek / en düşük °C</span>
+</div>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<p class="note">Bir istasyona tıklayınca aşağıda aylık detay tablosu açılır.</p>
+</div></section>
+
+<section class="band alt" id="yagis"><div class="wrap">
+<h2>Yağmur tablosu: Doğu Karadeniz her ay ıslak, Güneydoğu ve Akdeniz yazın kupkuru</h2>
+<p class="note">Hücrede: aylık ortalama yağış (mm), altında ortalama yağışlı gün. Renk koyulaştıkça yağış artar. Son sütun: istasyonun bir günde ölçülen en yüksek yağışı (sel ve heyelan riskinin göstergesi).</p>
+<div class="legend"><span><i style="background:color-mix(in srgb,#1d5fa8 8%,transparent)"></i>&lt; 20 mm</span><span><i style="background:color-mix(in srgb,#1d5fa8 30%,transparent)"></i>~60 mm</span><span><i style="background:color-mix(in srgb,#1d5fa8 60%,transparent)"></i>~150 mm</span><span><i style="background:color-mix(in srgb,#1d5fa8 90%,transparent)"></i>250 mm+</span></div>
+<div class="scroll"><table class="hm rn" id="rt"></table></div>
+<ul class="note">
+<li>En kuru dönem: Temmuz–Ağustos. İzmir, Antalya, Malatya, Van, Hakkari, Diyarbakır, Şanlıurfa'da ayda 2 günden az yağış.</li>
+<li>En ıslak: Rize her ay 13–16 yağışlı gün, Eylül–Kasım 250–294 mm. Antalya Aralık–Ocak 225–251 mm, ama yazın neredeyse sıfır.</li>
+<li>Doğu Anadolu ve İç Anadolu'nun en yağışlı ayı Mayıs: Kars 18, Erzurum 16 yağışlı gün. Genelde öğleden sonra sağanak ve dolu, sabah sürüşü daha güvenli.</li>
+<li>Günlük rekorlar kıyıda çok yüksek (Antalya 331,5 mm, Rize 244 mm, Samsun 238 mm): ani sağanakta dere yatakları ve alt geçitlerden uzak durulmalı.</li>
+</ul>
+</div></section>
+
+<section class="band" id="sicak"><div class="wrap">
+<h2>Aşırı sıcak tablosu: Temmuz–Ağustos'ta Güneydoğu, Malatya ve Akdeniz kıyısı öğlen sürülmez</h2>
+<p class="note">Hücrede: ortalama en yüksek sıcaklık (°C), altında o ay ölçülmüş rekor. Son sütun: istasyonun tüm zamanların rekoru. Renk ortalama en yüksek değere göre.</p>
+<div class="legend"><span><i class="h0"></i>&lt; 30 °C rahat</span><span><i class="h1"></i>30–33 sıcak</span><span><i class="h2"></i>33–35 molalı sür</span><span><i class="h3"></i>35–37 sadece sabah/akşam</span><span><i class="h4"></i>≥ 37 öğlen sürme</span></div>
+<div class="scroll"><table class="hm" id="ht"></table></div>
+<ul class="note">
+<li>En sıcak: Şanlıurfa Temmuz ort. en yüksek 38,8 °C (rekor 46,8), Diyarbakır 38,5 °C (rekor 46,2). Haziran–Eylül arası sürüş gün doğumu ile 11:00 arası ve 17:00 sonrası.</li>
+<li>Antalya ve İzmir'de ort. 33–34 °C, ama nem yüksek; hissedilen sıcaklık daha fazla. Antalya'da rekor 45 °C.</li>
+<li>Rekorlar sadece yazın değil: Trabzon Nisan'da 37,6 °C, Samsun Mart'ta 33,6 °C ölçmüş. Karadeniz kıyısında güneyden esen sıcak rüzgarla ani sıcak günler olabiliyor.</li>
+<li>Doğu Anadolu yaylalarında (Erzurum, Kars) Temmuz ort. en yüksek 26–27 °C: yaz sıcağından kaçmak için en iyi yer.</li>
+<li>35 °C üstünde: havalandırmalı ceket, soğutma yeleği, her saat su ve gölgede mola. Asfalt sıcaklığı hava sıcaklığından belirgin şekilde yüksek, lastik basıncını sabah soğukken kontrol et.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="detay"><div class="wrap">
+<h2>Aylık detay</h2>
+<div class="tabs" id="tabs" role="group" aria-label="İstasyon seç"></div>
+<div id="regnote"></div>
+<div class="scroll"><table class="dt stack" id="dt"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<div class="card">
+<h2>Yüksek geçitler ve yaylalar</h2>
+<ul>
+<li><b>Zigana Geçidi</b> (Trabzon–Gümüşhane, D.885): 2.032 m, yılda yaklaşık 5 ay karla kaplı. Kışın tünel kullanılır.</li>
+<li><b>Karabet Geçidi</b> (Van): 2.994 m, asfalt. Türkiye'nin en yüksek asfalt geçitlerinden.</li>
+<li><b>Karakaya Tepesi / Doğu Anadolu Gözlemevi yolu</b> (Erzurum): 3.148 m / 3.139 m, asfalt.</li>
+<li>Bu yükseklikler için şehir değerleri yanıltır: rakım her 100 m'de yaklaşık 0,6 °C daha soğuk demek. Erzurum Temmuz en düşük 11 °C ise 3.000 m'de gece ve sabah 0 °C civarı beklenmeli.</li>
+<li>Doğu Karadeniz yayla yolları (Rize, Trabzon, Artvin) ve Doğu Anadolu geçitleri için pratik pencere <b>Haziran ortası – Eylül sonu</b>. Mayıs ve Ekim'de kar, sis ve stabilize yollarda çamur olabilir.</li>
+<li>Yola çıkmadan önce Karayolları Genel Müdürlüğü'nün yol durumu duyurularına ve MGM'nin <i>ani kuvvetli yağış / kar uyarılarına</i> bakmak gerekiyor.</li>
+</ul>
+<p class="note">Rakım değerleri dangerousroads.org ve Wikipedia'dan; KGM'den resmi doğrulama yapmadım. 0,6 °C/100 m standart atmosfer ortalaması, yaklaşık değer.</p>
+</div>
+<div class="card">
+<h2>En iyi sürüş dönemleri</h2>
+<ul>
+<li><b>Mart–Mayıs:</b> Akdeniz ve Ege kıyısı, Güneydoğu (Mart–Mayıs ılık, yağış azalıyor). İç ve Doğu henüz soğuk.</li>
+<li><b>Haziran:</b> tüm ülke açık. Doğu'da öğleden sonra sağanak ve dolu olasılığı (Kars Haziran'da ort. 14,5 yağışlı gün).</li>
+<li><b>Temmuz–Ağustos:</b> Doğu Anadolu, Karadeniz ve İç Anadolu ideal. Güneydoğu, Akdeniz kıyısı ve Malatya ovasında öğlen 34–39 °C: 11:00–16:00 arası mola.</li>
+<li><b>Eylül:</b> en dengeli ay. Hemen her yerde ✓, sadece Güneydoğu ve Antalya hâlâ sıcak, Rize yağışlı.</li>
+<li><b>Ekim:</b> batı, güney ve Güneydoğu çok iyi. Doğu'da sabah don başlar, Doğu Karadeniz en yağışlı dönemine girer (Rize Ekim 294 mm).</li>
+<li><b>Kasım–Şubat:</b> sadece Antalya–Alanya kıyısı, İzmir çevresi ve Şanlıurfa civarı şartlı. Geri kalanı önerilmez.</li>
+</ul>
+<h3>81 il için öneri</h3>
+<p>Nisan–Mayıs: Ege, Akdeniz, Güneydoğu. Haziran–Ağustos: Doğu Anadolu ve Karadeniz. Eylül–Ekim: İç Anadolu, Marmara ve kalan güney illeri.</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Yöntem ve kaynaklar</h2>
+<ul class="note">
+<li>Rekor en yüksek sıcaklıklar ve günlük en yüksek yağış rekorları da aynı MGM sayfalarından.</li>
+<li>Tüm sıcaklık ve yağış değerleri: MGM, Resmi İstatistikler (İl ve İlçeler), her istasyonun uzun yıllar ortalaması. Ölçüm dönemi istasyona göre 1927–2025 ile 1961–2025 arası. <a href="https://www.mgm.gov.tr/veridegerlendirme/il-ve-ilceler-istatistik.aspx?m=ISTANBUL">mgm.gov.tr – İl ve ilçeler istatistik</a> (adres sonundaki il adı değiştirilerek diğer iller).</li>
+<li>Değerlendirme kuralı (benim tanımım, MGM'nin değil): <b>✗</b> ort. en düşük &lt; −2 °C veya ort. en yüksek &lt; 8 °C. <b>~</b> en düşük &lt; 3 °C, en yüksek &lt; 14 °C veya ≥ 33 °C, ayda ≥ 13 yağışlı gün ya da ≥ 120 mm yağış. Geri kalanı <b>✓</b>.</li>
+<li>MGM sayfalarında aylık kar ve rüzgar ortalaması yok. Kar/buzlanma riski ortalama en düşük sıcaklıktan türetildi. Bölge notlarındaki rüzgar, sis ve heyelan bilgisi genel değerlendirmedir, MGM verisi değildir.</li>
+<li>Şehir istasyonları vadi ve ova tabanında. Dağ yolları belirgin şekilde daha soğuk ve yağışlıdır.</li>
+<li>Geçit rakımları: <a href="https://www.dangerousroads.org/europe/turkey/5047-highest-mountain-passes-of-turkey.html">dangerousroads.org</a>, <a href="https://en.wikipedia.org/wiki/Zigana_Pass">Wikipedia – Zigana Pass</a>.</li>
+</ul>
+</div></section>
+
+<script>{
+const M=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const MF=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+// [ad, alt başlık, dönem, Tort[], Tmax[], Tmin[], yağışlı gün[], yağış mm[]]
+const R=[
+{r:'Marmara',note:'Trakya ve Boğaz çevresinde kuzeyli rüzgar (poyraz) sık; köprülerde ve Çanakkale Boğazı feribot hattında yan rüzgara dikkat. İstanbul trafiği her mevsim ayrı bir zorluk.',s:[
+['İstanbul','Kıyı','1950–2025',[6.8,6.9,8.5,12.9,17.6,22.2,24.7,24.7,21.2,16.7,12.6,9.0],[9.6,10.2,12.4,17.4,22.3,27.1,29.7,29.7,25.9,20.6,16.1,11.8],[4.2,4.2,5.5,9.2,13.6,18.0,20.5,20.8,17.6,13.7,9.9,6.5],[16.27,13.92,12.58,10.08,7.52,5.37,3.48,3.59,5.53,9.48,11.26,15.53],[88.8,70.7,62.3,47.8,32.9,27.6,22.1,23.9,39.7,66.3,78.1,99.2]],
+['Edirne','Trakya iç','1930–2025',[2.8,4.5,7.7,12.9,18.0,22.4,24.8,24.6,20.2,14.5,9.3,4.7],[6.8,9.5,13.5,19.3,24.8,29.4,32.1,32.1,27.5,20.8,14.3,8.6],[-0.4,0.5,3.0,7.1,11.7,15.6,17.5,17.4,13.6,9.3,5.3,1.5],[12.14,9.36,9.71,10.10,10.24,8.44,5.30,3.88,4.73,7.51,10.36,12.91],[64.0,51.4,50.1,48.7,52.4,46.1,31.4,22.9,35.7,56.7,66.4,70.5]],
+['Çanakkale','Boğaz','1929–2025',[6.4,6.7,8.5,12.6,17.6,22.3,25.2,25.2,21.2,16.4,12.2,8.5],[9.7,10.3,12.6,17.3,22.7,27.9,30.9,30.8,26.5,20.9,16.1,11.9],[3.3,3.5,4.8,8.4,12.8,16.7,19.5,19.7,16.2,12.2,8.7,5.5],[12.28,10.26,9.75,7.93,5.59,3.99,1.68,1.31,3.29,6.40,8.88,12.28],[90.8,71.2,65.1,44.8,29.9,25.3,14.4,10.6,24.3,54.3,84.9,105.1]]]},
+{r:'Ege',note:'Kıyıda yazın kuzeyli meltem rüzgarı öğleden sonra sertleşir. Kış yağışları kıyıda yoğun (İzmir Aralık 146 mm). İç Ege (Afyon, Uşak, Kütahya) kışın don ve sis.',s:[
+['İzmir','Kıyı','1938–2025',[8.9,9.6,11.7,15.9,20.8,25.4,28.0,27.7,23.8,19.0,14.4,10.6],[12.5,13.7,16.4,21.0,26.2,30.8,33.3,33.0,29.3,24.1,18.7,14.2],[5.8,6.2,7.7,11.2,15.5,19.9,22.6,22.5,18.8,14.7,10.8,7.6],[12.56,10.50,9.20,7.82,5.31,2.28,0.45,0.56,1.94,5.31,8.75,12.72],[134.5,100.9,74.2,45.9,30.9,12.8,4.2,6.4,15.5,44.0,92.3,145.8]],
+['Afyonkarahisar','İç Ege','1929–2025',[0.4,1.8,5.3,10.4,15.1,19.0,22.2,22.2,17.9,12.5,7.0,2.5],[4.6,6.6,11.0,16.5,21.4,25.7,29.6,29.7,25.4,19.4,12.9,6.7],[-3.4,-2.4,0.1,4.3,8.2,11.4,13.9,13.8,10.0,5.9,1.8,-1.2],[12.70,11.84,12.01,11.49,12.23,8.09,3.73,3.25,4.45,7.32,8.37,12.45],[44.3,39.0,45.0,45.4,56.0,42.0,22.4,13.6,21.1,34.6,33.3,46.6]]]},
+{r:'Akdeniz',note:'Kıyı kışın ılık ama Aralık–Ocak sağanakları çok yoğun (Antalya 225–251 mm). Yazın yüksek nem. Toros geçitlerinde (Antalya–Konya, Mersin–Niğde) kıyıdan 15–20 °C daha soğuk olabilir.',s:[
+['Antalya','Kıyı','1930–2025',[10.1,10.7,12.9,16.4,20.7,25.4,28.6,28.5,25.3,20.6,15.6,11.7],[15.0,15.6,18.0,21.4,25.7,30.8,34.2,34.1,31.2,26.6,21.4,16.7],[6.1,6.4,8.1,11.3,15.3,19.7,22.9,22.9,19.6,15.4,10.9,7.7],[12.36,10.35,8.53,6.44,5.18,2.53,0.54,0.55,1.71,5.38,7.48,11.91],[225.5,148.1,90.8,48.5,33.3,10.7,4.7,4.3,16.7,70.6,127.7,250.9]],
+['Isparta','Göller / Toros iç','1929–2025',[1.9,3.0,6.1,10.9,15.5,20.0,23.5,23.5,19.0,13.5,8.0,3.8],[6.4,7.9,11.7,16.8,21.9,26.7,30.5,30.8,26.6,20.7,14.1,8.3],[-1.8,-1.2,1.0,4.9,8.7,12.5,15.5,15.4,11.1,6.9,2.8,-0.1],[13.06,11.21,10.97,10.16,10.85,6.90,2.86,2.31,3.73,6.40,7.79,12.40],[80.7,66.8,58.3,52.3,56.4,35.1,15.7,14.0,18.5,37.0,44.0,85.8]]]},
+{r:'İç Anadolu',note:'Bozkırda uzun düz yollar, açıkta yan rüzgar ve yaz öğleden sonra toz. Mayıs–Haziran sağanak ve dolu. Gece–gündüz farkı büyük, sabah katmanlı giyim.',s:[
+['Ankara','Batı / orta','1927–2025',[0.4,1.8,5.8,11.3,16.1,20.1,23.5,23.6,19.0,13.2,7.4,2.6],[4.4,6.5,11.6,17.4,22.4,26.7,30.4,30.6,26.1,20.0,13.1,6.6],[-3.1,-2.2,0.8,5.5,9.7,13.0,15.9,16.1,11.9,7.2,2.6,-0.6],[12.17,10.98,10.72,11.07,12.31,8.80,3.55,2.71,4.00,6.86,8.12,11.70],[39.8,34.7,39.2,42.3,52.1,36.8,14.5,12.5,17.9,26.9,31.4,44.1]],
+['Sivas','Doğu, yüksek','1929–2025',[-3.3,-2.0,2.8,9.0,13.5,17.1,20.1,20.3,16.3,11.0,4.8,-0.6],[1.0,2.7,8.1,15.2,20.1,24.1,27.9,28.7,24.7,18.6,10.9,3.8],[-7.2,-6.2,-2.0,3.1,7.0,9.7,11.8,11.8,8.2,4.2,-0.2,-4.2],[12.70,12.02,13.29,13.29,13.86,8.62,2.41,2.05,4.33,7.73,9.26,12.05],[42.8,38.9,45.6,56.3,60.3,34.7,9.5,6.9,18.0,32.7,40.0,43.4]]]},
+{r:'Karadeniz',note:'Doğu kıyısı yılın her ayı yağışlı; ıslak asfalt, yaprak, sis ve heyelan riski. Sahil yolu ılık, ama 20–30 km içeride yayla yolları dağ iklimi. İç Karadeniz (Kastamonu, Çorum) kışın karlı.',s:[
+['Samsun','Orta kıyı','1929–2025',[7.3,7.2,8.1,11.3,15.6,20.3,23.3,23.7,20.3,16.5,12.8,9.5],[10.8,11.1,12.1,15.3,19.2,23.7,26.6,27.2,24.1,20.4,16.9,13.2],[4.2,4.0,4.7,7.9,12.1,16.3,19.2,19.8,16.6,13.0,9.4,6.4],[13.57,13.66,15.18,13.52,12.66,9.19,5.93,6.15,9.62,12.06,11.78,12.99],[72.4,59.4,67.0,57.0,49.2,47.3,35.4,36.6,56.2,79.9,82.8,80.8]],
+['Trabzon','Doğu kıyı','1927–2025',[7.6,7.3,8.5,11.8,15.9,20.3,23.1,23.5,20.5,16.7,13.1,9.6],[10.9,10.8,12.0,15.6,19.2,23.3,26.1,26.7,23.9,20.1,16.6,13.1],[4.8,4.5,5.5,8.8,13.0,17.2,20.0,20.5,17.5,13.7,10.1,6.8],[11.78,11.56,12.78,12.46,12.32,10.32,7.66,8.31,10.40,11.81,11.32,11.88],[82.8,64.2,60.0,57.0,52.6,52.2,36.6,47.8,79.0,113.4,99.3,85.3]],
+['Rize','En yağışlı kıyı','1927–2025',[6.9,6.8,8.2,11.7,16.0,20.4,22.9,23.3,20.4,16.5,12.4,8.8],[10.7,10.8,12.0,15.5,19.4,23.6,26.0,26.6,24.1,20.5,16.6,12.9],[3.9,3.7,5.0,8.4,12.7,16.8,19.7,20.1,17.0,13.2,9.2,5.8],[14.52,14.15,15.65,14.52,14.25,13.97,13.66,14.13,14.61,14.76,13.34,14.01],[231.2,186.1,159.8,97.6,96.5,133.9,150.9,193.1,256.6,293.8,250.4,241.8]],
+['Kastamonu','Batı iç','1930–2025',[-0.9,0.9,4.4,9.6,14.1,17.6,20.2,20.1,15.9,10.9,5.3,1.0],[3.3,6.2,11.0,16.7,21.3,24.8,27.9,28.2,24.0,18.2,11.1,5.0],[-4.5,-3.4,-0.8,3.4,7.6,10.5,12.4,12.3,9.0,5.2,0.9,-2.3],[12.33,11.33,12.11,12.94,14.52,11.89,6.35,5.70,6.69,9.04,9.57,12.10],[29.6,27.0,35.9,51.3,75.0,73.3,32.3,31.4,31.2,34.3,28.6,33.5]]]},
+{r:'Doğu Anadolu',note:'Ülkenin en kısa sezonu. Yüksek platoda (Erzurum, Kars, Ağrı, Ardahan) Kasım–Mart kar ve gizli buz; geçitlerde Mayıs\'a kadar kar. Yazın öğleden sonra ani sağanak ve dolu, gece sıcaklıkları 10 °C altı. Malatya–Elazığ havzası çok daha ılık.',s:[
+['Malatya','Fırat havzası','1929–2025',[-0.2,1.6,6.9,13.0,18.0,23.2,27.1,27.2,22.5,15.6,8.0,2.2],[3.3,5.6,11.7,18.5,24.0,29.7,34.0,34.0,29.2,21.4,12.6,5.6],[-3.2,-2.0,2.3,7.6,12.0,16.3,20.0,20.0,15.6,10.0,4.0,-0.7],[10.26,9.97,10.40,10.09,9.44,4.47,0.93,0.74,1.95,6.30,8.05,10.23],[42.4,41.1,48.8,55.0,45.6,17.4,3.9,3.5,8.1,35.7,41.7,40.4]],
+['Van','Göl havzası','1939–2025',[-3.0,-2.4,1.8,7.9,13.2,18.3,22.4,22.3,17.9,11.4,5.0,-0.3],[2.1,2.7,6.7,13.0,18.6,24.1,28.3,28.6,24.4,17.5,10.4,4.6],[-7.4,-7.0,-2.7,2.7,7.1,11.0,14.8,14.8,10.9,5.8,0.5,-4.4],[10.08,9.84,12.21,12.11,11.15,5.01,1.95,1.28,2.36,8.21,8.90,9.84],[36.4,33.2,46.6,54.9,46.3,17.9,6.1,5.7,15.2,46.6,46.6,37.8]],
+['Erzurum','Yüksek plato','1929–2025',[-9.1,-7.6,-2.3,5.4,10.7,14.9,19.2,19.6,14.8,8.2,1.2,-5.7],[-3.9,-2.3,2.7,11.1,16.9,21.9,26.6,27.4,22.8,15.3,6.9,-0.8],[-13.9,-12.6,-7.0,0.1,4.3,7.3,11.1,11.2,6.4,1.7,-3.8,-10.2],[11.15,10.93,12.49,13.76,16.03,10.91,6.79,5.15,5.11,9.45,9.12,10.59],[21.3,25.3,35.4,55.1,73.3,48.2,28.8,17.5,23.9,46.9,33.0,21.8]],
+['Kars','Yüksek plato','1931–2025',[-10.7,-8.8,-2.7,5.3,10.3,14.0,17.6,17.9,13.7,7.4,0.6,-6.7],[-4.7,-2.6,3.0,11.5,16.9,21.3,25.6,26.5,22.3,15.1,7.0,-1.2],[-16.2,-14.6,-8.1,-0.6,3.9,6.8,10.0,9.8,5.4,0.5,-4.7,-11.6],[10.43,9.88,11.60,13.38,18.10,14.55,10.53,8.51,7.20,9.61,8.41,10.07],[22.5,22.8,29.9,49.3,83.1,75.8,57.9,43.1,29.9,42.1,26.8,22.8]],
+['Hakkari','Dağlık güney','1961–2025',[-4.4,-3.0,2.3,8.4,14.3,20.3,24.8,24.8,20.4,13.1,5.4,-1.3],[-0.2,1.4,6.8,13.2,19.6,26.1,31.0,31.2,26.7,18.7,10.1,2.8],[-7.8,-6.6,-1.6,4.2,9.3,14.2,18.4,18.4,14.2,8.0,1.3,-4.5],[11.18,10.55,13.29,13.26,12.12,3.95,1.38,1.09,1.88,8.20,8.69,9.91],[89.5,101.2,125.3,126.0,65.5,15.2,5.7,4.9,11.6,62.2,88.1,96.4]]]},
+{r:'Güneydoğu Anadolu',note:'Ülkenin en sıcak yazı: Haziran–Eylül öğlen 34–39 °C, asfalt ve gölge yok. Sürüş gün doğumu ile 11:00 arası ve akşamüstü. İlkbahar (Mart–Mayıs) ve Ekim–Kasım en iyi dönem.',s:[
+['Diyarbakır','Dicle havzası','1929–2025',[1.8,3.8,8.4,13.9,19.3,26.1,31.0,30.5,25.1,17.6,9.8,4.1],[6.8,9.3,14.5,20.5,26.7,33.7,38.5,38.3,33.4,25.4,16.4,9.2],[-2.2,-1.0,2.5,7.0,11.3,16.7,21.7,21.1,16.1,10.1,4.2,-0.1],[12.15,11.27,11.75,11.14,8.75,2.61,0.48,0.31,1.10,5.65,8.10,11.47],[68.3,66.2,66.6,67.8,43.8,8.4,1.4,1.0,5.7,32.4,55.1,70.3]],
+['Şanlıurfa','Harran / ova','1929–2025',[5.7,7.1,11.0,16.4,22.3,28.2,32.1,31.6,27.2,20.6,13.2,7.7],[10.0,12.0,16.5,22.4,28.8,34.8,38.8,38.4,34.0,27.1,18.8,12.1],[2.2,3.0,5.9,10.4,15.4,20.7,24.4,24.1,20.1,14.7,8.6,4.1],[11.84,10.37,10.43,8.71,6.01,1.31,0.26,0.23,0.80,4.64,7.42,10.68],[85.4,68.2,64.9,48.5,26.8,4.2,2.0,3.0,4.6,25.3,44.6,78.7]]]}
+];
+const f=x=>x.toFixed(1).replace('.',',');
+function rate(mx,mn,rd,mm){
+ const w=[];
+ if(mn<-2)w.push('don/kar');else if(mn<3)w.push('sabah buzlanma riski');
+ if(mx<8)w.push('çok soğuk');else if(mx<14)w.push('serin, termal şart');
+ if(mx>=37)w.push('aşırı sıcak, öğlen sürme');else if(mx>=33)w.push('sıcak, 11–16 arası mola');
+ if(rd>=13)w.push('sık yağış');
+ if(mm>=120)w.push('yoğun yağış');
+ const k=(mn<-2||mx<8)?'n':(w.length?'m':'y');
+ return{k,w};
+}
+const sym={y:'✓',m:'~',n:'✗'};
+const all=[];R.forEach(g=>g.s.forEach(s=>all.push({g,s})));
+const mx=document.getElementById('mx');
+mx.innerHTML='<thead><tr><th class="st">İstasyon</th>'+M.map(m=>'<th>'+m+'</th>').join('')+'</tr></thead><tbody>'+
+ R.map(g=>'<tr class="reg"><td colspan="13">'+g.r+'</td></tr>'+g.s.map(s=>{
+  const i=all.findIndex(a=>a.s===s);
+  return '<tr data-i="'+i+'"><th class="st"><button data-i="'+i+'">'+s[0]+'<small>'+s[1]+'</small></button></th>'+M.map((m,j)=>{
+   const r=rate(s[4][j],s[5][j],s[6][j],s[7][j]);
+   return '<td class="c"><div class="cell '+r.k+'" title="'+s[0]+' '+MF[j]+': '+(r.w.join(', ')||'uygun')+'"><b>'+sym[r.k]+'</b><span>'+Math.round(s[4][j])+'/'+Math.round(s[5][j])+'</span></div></td>';
+  }).join('')+'</tr>';}).join('')).join('')+'</tbody>';
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=all.map((a,i)=>'<button data-i="'+i+'" aria-pressed="false">'+a.s[0]+'</button>').join('');
+function show(i,scroll){
+ const {g,s}=all[i];
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+ mx.querySelectorAll('tbody tr[data-i]').forEach(t=>t.classList.toggle('sel',t.dataset.i==i));
+ document.getElementById('regnote').innerHTML='<div class="regnote"><h3>'+s[0]+' · '+g.r+', '+s[1]+'</h3>'+g.note+'<br><span class="note">MGM ölçüm dönemi '+s[2]+'.</span></div>';
+ document.getElementById('dt').innerHTML='<thead><tr><th>Ay</th><th>Ort. °C</th><th>En yüksek °C</th><th>En düşük °C</th><th>Yağış mm</th><th>Yağışlı gün</th><th>Kar / buz</th><th>Sürüş</th><th class="t">Not</th></tr></thead><tbody>'+
+  MF.map((m,j)=>{const r=rate(s[4][j],s[5][j],s[6][j],s[7][j]);const mn=s[5][j];
+   const kb=mn<-2?'Yüksek':mn<3?'Orta':'Düşük';
+   return '<tr><td>'+m+'</td><td>'+f(s[3][j])+'</td><td>'+f(s[4][j])+'</td><td>'+f(mn)+'</td><td>'+f(s[7][j])+'</td><td>'+f(s[6][j])+'</td><td>'+kb+'</td><td><span class="tag '+r.k+'">'+sym[r.k]+'</span></td><td class="t">'+(r.w.join(', ')||'uygun')+'</td></tr>';}).join('')+'</tbody>';
+ if(scroll)document.getElementById('detay').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+mx.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i,true)});
+show(0);
+const X={'İstanbul':[[22.4,23.4,28.6,33.3,36.4,38.9,40.6,40.1,39.6,33.5,29.6,25.0],136.1,'10.09.1981'],
+'Edirne':[[20.5,24.5,28.1,33.5,37.1,42.6,44.1,41.9,39.9,35.8,28.0,22.9],128.5,'28.11.2018'],
+'Çanakkale':[[20.6,21.3,27.3,30.8,34.4,38.5,40.5,39.7,35.9,31.8,27.7,22.9],137.8,'05.11.1956'],
+'İzmir':[[22.5,27.0,31.1,32.5,37.6,41.8,43.2,43.0,40.1,36.0,30.3,26.1],145.3,'29.09.2006'],
+'Afyonkarahisar':[[18.1,21.8,26.7,30.2,33.9,37.3,39.8,39.6,37.2,31.3,26.3,21.0],79.2,'25.07.1941'],
+'Antalya':[[23.9,26.7,29.4,36.4,41.7,44.8,45.0,44.6,42.5,41.2,33.0,25.4],331.5,'17.01.1969'],
+'Isparta':[[17.6,22.5,26.8,29.5,35.4,40.0,40.3,40.3,37.4,33.5,25.4,20.0],108.6,'04.01.1953'],
+'Ankara':[[18.4,21.3,27.8,31.6,34.4,37.0,41.0,40.5,39.1,33.3,24.7,20.4],88.9,'11.06.1997'],
+'Sivas':[[18.6,18.1,25.2,29.5,33.5,35.5,40.3,39.9,37.0,30.5,24.0,19.4],55.0,'02.05.1991'],
+'Samsun':[[24.2,26.5,33.6,37.0,37.4,37.4,37.5,39.0,38.7,38.4,32.4,28.9],238.2,'09.11.1967'],
+'Trabzon':[[27.0,30.1,35.2,37.6,38.2,36.7,37.0,38.2,37.9,33.8,32.8,26.4],115.1,'10.07.1992'],
+'Rize':[[26.6,28.1,32.6,35.8,38.2,36.1,35.4,35.6,35.0,33.8,30.4,26.7],244.0,'07.07.1929'],
+'Kastamonu':[[19.2,21.1,28.5,31.4,35.1,37.5,42.2,40.2,39.3,32.5,25.3,21.1],104.7,'03.05.1953'],
+'Malatya':[[15.4,20.3,27.2,33.7,36.3,40.0,42.7,42.7,39.6,34.4,25.0,18.0],52.6,'05.04.1971'],
+'Van':[[12.6,14.3,22.7,27.2,29.3,33.5,37.5,36.7,35.0,28.8,20.1,15.5],122.0,'27.02.2014'],
+'Erzurum':[[10.4,10.6,21.4,26.5,29.6,32.3,35.6,36.5,33.6,27.0,20.7,14.0],70.8,'02.04.2007'],
+'Kars':[[9.1,12.0,19.1,26.6,28.3,33.9,35.6,37.1,33.0,26.8,21.9,15.9],71.7,'03.08.1949'],
+'Hakkari':[[11.8,12.9,19.7,25.2,30.7,34.4,38.8,38.0,37.1,29.3,20.8,17.5],90.0,'20.11.2023'],
+'Diyarbakır':[[16.9,21.8,28.3,35.3,39.8,42.2,46.2,45.9,42.2,35.7,28.4,22.5],71.6,'20.03.1976'],
+'Şanlıurfa':[[21.6,25.5,29.5,36.4,40.4,44.1,46.8,46.2,43.9,37.8,30.8,26.0],119.5,'02.01.1960']};
+const hd='<thead><tr><th class="st">İstasyon</th>'+M.map(m=>'<th>'+m+'</th>').join('');
+const rows=fn=>R.map(g=>'<tr class="reg"><td colspan="14">'+g.r+'</td></tr>'+g.s.map(fn).join('')).join('');
+document.getElementById('rt').innerHTML=hd+'<th>Günlük rekor</th></tr></thead><tbody>'+rows(s=>'<tr><th class="st">'+s[0]+'</th>'+M.map((m,j)=>{const mm=s[7][j],a=Math.min(90,Math.round(6+mm/250*84));return '<td class="c"><div class="cell" style="background:color-mix(in srgb,var(--rain) '+a+'%,transparent);'+(a>=50?'color:#fff':'')+'" title="'+s[0]+' '+MF[j]+': '+f(mm)+' mm, '+f(s[6][j])+' yağışlı gün"><b>'+Math.round(mm)+'</b><span'+(a>=50?' style="color:#e6eefa"':'')+'>'+Math.round(s[6][j])+' g</span></div></td>'}).join('')+'<td class="rec">'+f(X[s[0]][1])+' mm<br><span class="note">'+X[s[0]][2]+'</span></td></tr>')+'</tbody>';
+const hc=v=>v>=37?'h4':v>=35?'h3':v>=33?'h2':v>=30?'h1':'h0';
+document.getElementById('ht').innerHTML=hd+'<th>Rekor</th></tr></thead><tbody>'+rows(s=>'<tr><th class="st">'+s[0]+'</th>'+M.map((m,j)=>'<td class="c"><div class="cell '+hc(s[4][j])+'" title="'+s[0]+' '+MF[j]+': ort. en yüksek '+f(s[4][j])+' °C, rekor '+f(X[s[0]][0][j])+' °C"><b>'+Math.round(s[4][j])+'°</b><span>r '+Math.round(X[s[0]][0][j])+'</span></div></td>').join('')+'<td class="rec"><b>'+f(Math.max(...X[s[0]][0]))+' °C</b></td></tr>')+'</tbody>';
+}</script>
+</body></html>
